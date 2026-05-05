@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AltarFlow Elite | Kyrie Chirombedzi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;1,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --bg: #050505;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --glass: rgba(255, 255, 255, 0.03);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --font-body: 'Inter', sans-serif;
+            --font-verse: 'Inter', sans-serif;
+        }
+
+        /* Light Theme Variables */
+        .light-mode {
+            --bg: #f4f1ea;
+            --card-bg: #ffffff;
+            --text-main: #1a1a1a;
+            --text-dim: #5a5a5a;
+            --glass: #ece9e0;
+            --font-verse: 'Playfair Display', serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at 50% -20%, rgba(59, 130, 246, 0.15), var(--bg));
+            color: var(--text-main);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+
+        .container { max-width: 800px; margin: 40px auto; }
+
+        h1 {
+            font-weight: 300;
+            text-align: center;
+            letter-spacing: 6px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            font-size: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        input, select {
+            background: var(--glass);
+            border: 1px solid rgba(128, 128, 128, 0.2);
+            color: var(--text-main);
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input { flex: 2; }
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+            gap: 10px;
+        }
+
+        button {
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            background: var(--glass);
+            color: var(--text-main);
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button.primary { background: var(--accent); color: white; }
+        button:hover { background: var(--accent); color: white; transform: scale(1.05); }
+        button.active-mic { background: #ef4444 !important; animation: pulse 1.5s infinite; }
+
+        #verseDisplay {
+            margin-top: 30px;
+            font-family: var(--font-verse);
+            font-size: 1.35rem;
+            line-height: 1.8;
+            font-weight: 300;
+            white-space: pre-line;
+            transition: 0.3s;
+        }
+
+        .ref-header {
+            font-family: var(--font-body);
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .chip-container { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .chip {
+            padding: 8px 16px;
+            background: var(--glass);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border: 1px solid rgba(128, 128, 128, 0.1);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 20px;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-top: 1px solid rgba(128, 128, 128, 0.1);
+        }
+
+        #fsOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: black;
+            z-index: 1000;
+            padding: 10%;
+            text-align: center;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+            font-family: 'Playfair Display', serif;
+        }
+        #fsOverlay.active { display: flex; }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+
+        .loader {
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--accent);
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            animation: rotation 1s linear infinite;
+        }
+        @keyframes rotation { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div id="fsOverlay" onclick="toggleFS()">
+    <div id="fsContent" style="font-size: 3rem; line-height: 1.4;"></div>
+</div>
+
+<div class="container">
+    <h1>AltarFlow Elite</h1>
+
+    <div class="card">
+        <div class="input-group">
+            <input type="text" id="verseInput" placeholder="Reference (e.g. Genesis 1:1)" autocomplete="off">
+            <select id="version">
+                <option value="kjv">KJV</option>
+                <option value="web">WEB</option>
+                <option value="asv">ASV</option>
+                <option value="bbe">BBE</option>
+                <option value="compare">COMPARE</option>
+            </select>
+        </div>
+
+        <div class="actions">
+            <button onclick="App.fetchVerse()" class="primary">Show</button>
+            <button id="micBtn" onclick="App.toggleVoice()">🎤</button>
+            <button onclick="App.speak()">🔊</button>
+            <button onclick="App.toggleTheme()">🌓</button>
+            <button onclick="App.copy()" id="copyBtn">📋</button>
+            <button onclick="App.addFavorite()">⭐</button>
+            <button onclick="toggleFS()">📺</button>
+        </div>
+
+        <div id="verseDisplay">
+            <span style="color: var(--text-dim); font-style: italic;">Deep calling unto deep... Enter a verse to begin.</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <p style="font-size: 0.7rem; text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px;">Favorites</p>
+        <div id="favorites" class="chip-container"></div>
+    </div>
+
+    <footer>
+        &copy; 2026 MADE BY KYRIE CHIROMBEDZI | ALL RIGHTS RESERVED
+    </footer>
+</div>
+
+<script>
+const App = {
+    state: {
+        history: JSON.parse(localStorage.getItem("af_history")) || [],
+        favorites: JSON.parse(localStorage.getItem("af_favs")) || [],
+        isListening: false,
+        theme: 'dark'
+    },
+
+    init() {
+        this.renderLists();
+        document.getElementById('verseInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.fetchVerse();
+        });
+    },
+
+    async fetchVerse(query) {
+        const input = document.getElementById("verseInput");
+        const q = query || input.value.trim();
+        const version = document.getElementById("version").value;
+        const display = document.getElementById("verseDisplay");
+
+        if (!q) return;
+        display.innerHTML = '<div class="loader"></div>';
+
+        try {
+            if (version === 'compare') {
+                const versions = ['kjv', 'web', 'bbe'];
+                const results = await Promise.all(versions.map(v => 
+                    fetch(`https://bible-api.com/${q}?translation=${v}`).then(r => r.json())
+                ));
+                
+                let html = `<span class="ref-header">${results[0].reference} (Parallel)</span>`;
+                results.forEach((data, i) => {
+                    html += `<div style="margin-bottom:15px; font-size:1.1rem;"><strong style="color:var(--accent)">${versions[i].toUpperCase()}:</strong> ${data.text}</div>`;
+                });
+                display.innerHTML = html;
+            } else {
+                const res = await fetch(`https://bible-api.com/${q}?translation=${version}`);
+                const data = await res.json();
+                const content = `<span class="ref-header">${data.reference} [${version.toUpperCase()}]</span>${data.text}`;
+                display.innerHTML = content;
+                document.getElementById('fsContent').innerHTML = content;
+            }
+            this.addToHistory(q);
+        } catch (err) {
+            display.innerHTML = `<span style="color:#ef4444">Verse not found.</span>`;
+        }
+    },
+
+    speak() {
+        window.speechSynthesis.cancel();
+        const text = document.getElementById("verseDisplay").innerText;
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.rate = 0.85;
+        window.speechSynthesis.speak(msg);
+    },
+
+    toggleTheme() {
+        document.body.classList.toggle('light-mode');
+        this.state.theme = document.body.classList.contains('light-mode') ? 'light' : 'dark';
+    },
+
+    copy() {
+        const text = document.getElementById("verseDisplay").innerText;
+        navigator.clipboard.writeText(text);
+        const btn = document.getElementById('copyBtn');
+        btn.innerText = "✅";
+        setTimeout(() => btn.innerText = "📋", 1000);
+    },
+
+    addToHistory(q) {
+        this.state.history = [q, ...this.state.history.filter(i => i !== q)].slice(0, 5);
+        localStorage.setItem("af_history", JSON.stringify(this.state.history));
+        this.renderLists();
+    },
+
+    addFavorite() {
+        const q = document.getElementById("verseInput").value;
+        if (q && !this.state.favorites.includes(q)) {
+            this.state.favorites.push(q);
+            localStorage.setItem("af_favs", JSON.stringify(this.state.favorites));
+            this.renderLists();
+        }
+    },
+
+    renderLists() {
+        const fCont = document.getElementById("favorites");
+        fCont.innerHTML = this.state.favorites.map(v => `<div class="chip" onclick="App.quickLoad('${v}')">★ ${v}</div>`).join('');
+    },
+
+    quickLoad(v) {
+        document.getElementById("verseInput").value = v;
+        this.fetchVerse(v);
+    },
+
+    toggleVoice() {
+        const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!Speech) return alert("Browser not supported");
+        
+        const rec = new Speech();
+        rec.onstart = () => document.getElementById("micBtn").classList.add("active-mic");
+        rec.onresult = (e) => {
+            const text = e.results[0][0].transcript;
+            document.getElementById("verseInput").value = text;
+            this.fetchVerse(text);
+        };
+        rec.onend = () => document.getElementById("micBtn").classList.remove("active-mic");
+        rec.start();
+    }
+};
+
+function toggleFS() { document.getElementById("fsOverlay").classList.toggle("active"); }
+App.init();
+</script>
+</body>
+</html>
+
